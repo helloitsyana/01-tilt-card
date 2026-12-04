@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Визитка</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0e0e10;
+      font-family: system-ui, sans-serif;
+      perspective: 800px;
+    }
+
+    .card {
+      width: 340px;
+      height: 200px;
+      padding: 28px;
+      box-sizing: border-box;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #2a2a35, #16161c);
+      color: #fff;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease-out;
+    }
+
+    .card h1 { margin: 0 0 6px; font-size: 24px; }
+    .card p  { margin: 0; opacity: 0.6; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Яна Дмитриева</h1>
+    <p>Дизайн-инженер</p>
+  </div>
+
+  <script>
+    const card = document.querySelector('.card');
+
+    card.addEventListener('mousemove', (event) => {
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      card.style.transform = `rotateX(${y * -20}deg) rotateY(${x * 20}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  </script>
+</body>
+</html>
