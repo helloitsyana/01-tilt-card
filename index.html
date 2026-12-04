@@ -51,6 +51,8 @@
       -webkit-mask-composite: source-in;
       mask-image: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), black, transparent), var(--fade);
       mask-composite: intersect;
+      opacity: var(--light, 0);
+      transition: opacity 0.4s;
     }
 
     .card {
@@ -251,16 +253,21 @@
   <script>
     const card = document.querySelector('.card');
 
-    window.addEventListener('mousemove', (event) => {
-      document.body.style.setProperty('--mx', `${event.clientX}px`);
-      document.body.style.setProperty('--my', `${event.clientY}px`);
-    });
+    // Свет на точках «отражается» от карточки: сдвигается в сторону наклона
+    function lightDots(x, y) {
+      const centerX = card.offsetLeft + card.offsetWidth / 2;
+      const centerY = card.offsetTop + card.offsetHeight / 2;
+      document.body.style.setProperty('--mx', `${centerX + x * card.offsetWidth * 1.5}px`);
+      document.body.style.setProperty('--my', `${centerY + y * card.offsetHeight * 1.5}px`);
+      document.body.style.setProperty('--light', 1);
+    }
 
     function tilt(x, y) {
       card.style.transform = `rotateX(${y * -20}deg) rotateY(${x * 20}deg)`;
       card.style.setProperty('--x', `${(x + 0.5) * 100}%`);
       card.style.setProperty('--y', `${(y + 0.5) * 100}%`);
       card.style.setProperty('--glare', 1);
+      lightDots(x, y);
     }
 
     card.addEventListener('mousemove', (event) => {
@@ -328,6 +335,7 @@
     card.addEventListener('mouseleave', () => {
       card.style.transform = 'rotateX(0deg) rotateY(0deg)';
       card.style.setProperty('--glare', 0);
+      document.body.style.setProperty('--light', 0);
     });
   </script>
 </body>
