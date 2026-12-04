@@ -117,6 +117,16 @@
       transform: rotateY(180deg);
     }
 
+    /* При перевороте карточка чуть приподнимается и опускается обратно,
+       как настоящая в руке. Момент «ребром» проходит в движении и не цепляет глаз */
+    .card.lifting .card-inner {
+      animation: lift 0.6s ease-in-out;
+    }
+
+    @keyframes lift {
+      50% { scale: 1.06; }
+    }
+
     .face {
       position: absolute;
       inset: 0;
@@ -156,8 +166,14 @@
       pointer-events: none;
     }
 
+    /* Стороны разнесены на 1px по глубине, чтобы при повороте ребром
+       они не «спорили», какая сверху (z-fighting даёт мерцание) */
+    .front {
+      transform: translateZ(0.5px);
+    }
+
     .back {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(0.5px);
       display: flex;
       flex-direction: column;
       /* Ссылки стоят ровно на месте имени и подписи с лицевой стороны */
@@ -434,6 +450,10 @@
     const back = card.querySelector('.back');
 
     function setFlipped(flipped, moveFocus) {
+      card.classList.add('touched');
+      card.classList.remove('lifting');
+      void card.offsetWidth; // перезапуск анимации, если кликают быстро подряд
+      card.classList.add('lifting');
       card.classList.toggle('flipped', flipped);
       front.inert = flipped;
       back.inert = !flipped;
@@ -448,6 +468,10 @@
       if (event.target.closest('a')) return;
       const fromKeyboard = event.detail === 0;
       setFlipped(!card.classList.contains('flipped'), fromKeyboard);
+    });
+
+    card.addEventListener('animationend', (event) => {
+      if (event.animationName === 'lift') card.classList.remove('lifting');
     });
 
     card.addEventListener('keydown', (event) => {
