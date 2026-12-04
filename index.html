@@ -57,7 +57,7 @@
       position: absolute;
       inset: 0;
       transform-style: preserve-3d;
-      transition: transform 0.6s ease-in-out;
+      transition: transform 0.6s ease-in-out, scale 0.15s ease-out;
     }
 
     .card.flipped .card-inner {
@@ -149,24 +149,47 @@
       transform: translate(2px, -2px);
     }
 
-    .flip-hint {
-      position: absolute;
-      right: 20px;
-      bottom: 20px;
-      width: 14px;
-      height: 14px;
-      fill: none;
-      stroke: #fff;
-      stroke-width: 1.5;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      opacity: 0.35;
-      transition: transform 0.4s ease-out, opacity 0.2s;
+    /* Подсказка: карточку будто нажимают пальцем, под ним вспыхивает свет */
+    .card:not(.touched) .card-inner {
+      animation: press-hint 4s ease-in-out infinite;
     }
 
-    .card:hover .flip-hint {
-      opacity: 0.7;
-      transform: rotate(180deg);
+    .card:not(.touched) .front::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 160px;
+      height: 160px;
+      margin: -80px 0 0 -80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.35), transparent 70%);
+      animation: light-hint 4s ease-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes press-hint {
+      0%, 75%, 100% { scale: 1; }
+      82%           { scale: 0.96; }
+      90%           { scale: 1; }
+    }
+
+    @keyframes light-hint {
+      0%, 75%  { opacity: 0; transform: scale(0.4); }
+      82%      { opacity: 1; transform: scale(1); }
+      100%     { opacity: 0; transform: scale(1.8); }
+    }
+
+    /* Настоящее нажатие: карточка вдавливается под пальцем */
+    .card:active .card-inner {
+      scale: 0.96;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card-inner,
+      .front::before {
+        animation: none !important;
+      }
     }
   </style>
 </head>
@@ -176,9 +199,6 @@
       <div class="face front">
         <h1>Yana Dmitrieva</h1>
         <p>Design Engineer</p>
-        <svg class="flip-hint" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3" />
-        </svg>
       </div>
       <div class="face back">
         <a href="https://www.linkedin.com/in/yanadmt/" target="_blank">
@@ -242,6 +262,7 @@
 
     card.addEventListener('click', (event) => {
       askForMotion();
+      card.classList.add('touched');
       if (event.target.closest('a')) return;
       card.classList.toggle('flipped');
     });
