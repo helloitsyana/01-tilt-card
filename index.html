@@ -186,8 +186,8 @@
 
     window.addEventListener('deviceorientation', (event) => {
       if (event.beta === null) return;
-      const x = clamp(event.gamma / 60);
-      const y = clamp((event.beta - 45) / 60);
+      const x = clamp(event.gamma / 30);
+      const y = clamp((event.beta - 45) / 30);
       tilt(x, y);
     });
 
