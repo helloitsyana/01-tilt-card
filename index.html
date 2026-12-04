@@ -168,17 +168,42 @@
       document.body.style.setProperty('--my', `${event.clientY}px`);
     });
 
-    card.addEventListener('mousemove', (event) => {
-      const box = card.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width - 0.5;
-      const y = (event.clientY - box.top) / box.height - 0.5;
+    function tilt(x, y) {
       card.style.transform = `rotateX(${y * -20}deg) rotateY(${x * 20}deg)`;
       card.style.setProperty('--x', `${(x + 0.5) * 100}%`);
       card.style.setProperty('--y', `${(y + 0.5) * 100}%`);
       card.style.setProperty('--glare', 1);
+    }
+
+    card.addEventListener('mousemove', (event) => {
+      const box = card.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width - 0.5;
+      const y = (event.clientY - box.top) / box.height - 0.5;
+      tilt(x, y);
     });
 
+    const clamp = (value) => Math.max(-0.5, Math.min(0.5, value));
+
+    window.addEventListener('deviceorientation', (event) => {
+      if (event.beta === null) return;
+      const x = clamp(event.gamma / 60);
+      const y = clamp((event.beta - 45) / 60);
+      tilt(x, y);
+    });
+
+    let askedForMotion = false;
+
+    function askForMotion() {
+      if (askedForMotion) return;
+      askedForMotion = true;
+      if (typeof DeviceOrientationEvent !== 'undefined'
+          && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
+    }
+
     card.addEventListener('click', (event) => {
+      askForMotion();
       if (event.target.closest('a')) return;
       card.classList.toggle('flipped');
     });
