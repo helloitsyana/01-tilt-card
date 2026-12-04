@@ -112,6 +112,22 @@
       );
     }
 
+    .flip-btn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: none;
+      border-radius: inherit;
+      cursor: pointer;
+    }
+
+    .flip-btn:focus-visible {
+      outline: 2px solid rgba(255, 255, 255, 0.8);
+      outline-offset: -4px;
+    }
+
     .front h1,
     .front p {
       position: relative;
@@ -203,10 +219,12 @@
   <div class="card">
     <div class="card-inner">
       <div class="face front">
+        <button class="flip-btn" aria-label="Show contacts"></button>
         <h1>Yana Dmitrieva</h1>
         <p>Design Engineer</p>
       </div>
-      <div class="face back">
+      <div class="face back" inert>
+        <button class="flip-btn" aria-label="Back to the front"></button>
         <a href="https://www.linkedin.com/in/yanadmt/" target="_blank">
           LinkedIn
           <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" /></svg>
@@ -270,10 +288,30 @@
       card.classList.add('touched');
     });
 
+    const front = card.querySelector('.front');
+    const back = card.querySelector('.back');
+
+    function setFlipped(flipped, moveFocus) {
+      card.classList.toggle('flipped', flipped);
+      front.inert = flipped;
+      back.inert = !flipped;
+      if (moveFocus) {
+        const visible = flipped ? back : front;
+        visible.querySelector('.flip-btn').focus();
+      }
+    }
+
     card.addEventListener('click', (event) => {
       askForMotion();
       if (event.target.closest('a')) return;
-      card.classList.toggle('flipped');
+      const fromKeyboard = event.detail === 0;
+      setFlipped(!card.classList.contains('flipped'), fromKeyboard);
+    });
+
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && card.classList.contains('flipped')) {
+        setFlipped(false, true);
+      }
     });
 
     card.addEventListener('mouseleave', () => {
