@@ -112,6 +112,12 @@
       );
     }
 
+    .front h1,
+    .front p {
+      position: relative;
+      z-index: 1;
+    }
+
     .card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
     .card p  { margin: 0; opacity: 0.6; }
 
@@ -260,9 +266,12 @@
       }
     }
 
+    card.addEventListener('pointerdown', () => {
+      card.classList.add('touched');
+    });
+
     card.addEventListener('click', (event) => {
       askForMotion();
-      card.classList.add('touched');
       if (event.target.closest('a')) return;
       card.classList.toggle('flipped');
     });
