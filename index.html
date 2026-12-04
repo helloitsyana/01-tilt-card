@@ -135,6 +135,22 @@
       -webkit-backface-visibility: hidden;
     }
 
+    /*
+      Safari: элементы с transform и z-index внутри стороны
+      рисуются отдельными слоями и игнорируют backface-visibility,
+      поэтому текст лицевой стороны просвечивал на обороте зеркально.
+      Надёжное решение: прятать невидимую сторону целиком,
+      ровно на середине переворота (0.3s из 0.6s), когда карточка стоит ребром.
+    */
+    .face {
+      transition: visibility 0s 0.3s;
+    }
+
+    .card.flipped .front,
+    .card:not(.flipped) .back {
+      visibility: hidden;
+    }
+
     .card.flipped .front,
     .card:not(.flipped) .back {
       pointer-events: none;
