@@ -23,13 +23,15 @@
     :root {
       --hand: #8fd3ff;    /* цвет «ручки»: в тон голубым точкам */
       --hand-thin: 0.6px; /* насколько тоньше рукописный текст */
-      --page: #1a1a1d;
+      --page: #000000;
       --dot: #8fd3ff;     /* небесно-голубые точки */
       --dot-blur: 3.5px;  /* размытие края точки */
       --dot-dim: 0.3;     /* яркость точек в покое */
       --dot-lit: 0.9;   /* яркость под светом от карточки */
-      --card-from: #0b0b0b;
-      --card-to: #050505;
+      /* Карточка из матового стекла: полупрозрачный чёрный + размытие того, что за ней */
+      --card-from: rgba(14, 14, 14, 0.62);
+      --card-to: rgba(6, 6, 6, 0.72);
+      --card-blur: 3px;
       --edge: rgba(255, 255, 255, 0.1);
       --rim: rgba(255, 255, 255, 0.18);
       --shadow: rgba(0, 0, 0, 0.7);
@@ -40,7 +42,9 @@
       --hint-light: rgba(255, 255, 255, 0.12);
       --focus: rgba(255, 255, 255, 0.8);
       /* Матовая фактура: мелкий шум поверх цвета, как у soft-touch покрытия */
-      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      /* Тот же шум, но тише — для фона страницы */
+      --grain-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     body {
@@ -52,7 +56,7 @@
       overflow: hidden;
       display: grid;
       place-items: center;
-      background: var(--page);
+      background: var(--grain-page), var(--page);
       font-family: 'Geist', system-ui, sans-serif;
       perspective: 800px;
       --fade: radial-gradient(ellipse 420px 300px at 50% 50%, black 30%, transparent 100%);
@@ -143,6 +147,8 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      -webkit-backdrop-filter: blur(var(--card-blur));
+      backdrop-filter: blur(var(--card-blur));
     }
 
     /*
