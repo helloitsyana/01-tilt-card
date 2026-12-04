@@ -45,7 +45,11 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      /* 100dvh — высота видимой части экрана на телефоне, без адресной строки.
+         Обычный 100vh на телефоне выше экрана, отсюда лишний скролл */
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       display: grid;
       place-items: center;
       background: var(--page);
