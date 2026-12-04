@@ -184,11 +184,16 @@
 
     const clamp = (value) => Math.max(-0.5, Math.min(0.5, value));
 
+    let smoothX = 0;
+    let smoothY = 0;
+
     window.addEventListener('deviceorientation', (event) => {
       if (event.beta === null) return;
       const x = clamp(event.gamma / 30);
       const y = clamp((event.beta - 45) / 30);
-      tilt(x, y);
+      smoothX += (x - smoothX) * 0.08;
+      smoothY += (y - smoothY) * 0.08;
+      tilt(smoothX, smoothY);
     });
 
     let askedForMotion = false;
