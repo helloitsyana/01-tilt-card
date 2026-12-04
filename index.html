@@ -25,6 +25,22 @@
       color: #fff;
       box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
       transition: transform 0.15s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--x, 50%) var(--y, 50%),
+        rgba(255, 255, 255, 0.25),
+        transparent 60%
+      );
+      opacity: var(--glare, 0);
+      transition: opacity 0.3s;
+      pointer-events: none;
     }
 
     .card h1 { margin: 0 0 6px; font-size: 24px; }
@@ -45,10 +61,14 @@
       const x = (event.clientX - box.left) / box.width - 0.5;
       const y = (event.clientY - box.top) / box.height - 0.5;
       card.style.transform = `rotateX(${y * -20}deg) rotateY(${x * 20}deg)`;
+      card.style.setProperty('--x', `${(x + 0.5) * 100}%`);
+      card.style.setProperty('--y', `${(y + 0.5) * 100}%`);
+      card.style.setProperty('--glare', 1);
     });
 
     card.addEventListener('mouseleave', () => {
       card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      card.style.setProperty('--glare', 0);
     });
   </script>
 </body>
