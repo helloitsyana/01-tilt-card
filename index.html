@@ -13,6 +13,30 @@
       background: #0e0e10;
       font-family: system-ui, sans-serif;
       perspective: 800px;
+      --fade: radial-gradient(ellipse 420px 300px at 50% 50%, black 30%, transparent 100%);
+    }
+
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-size: 22px 22px;
+      pointer-events: none;
+    }
+
+    body::before {
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+      -webkit-mask-image: var(--fade);
+      mask-image: var(--fade);
+    }
+
+    body::after {
+      background-image: radial-gradient(circle, rgba(255, 255, 255, 0.6) 1.5px, transparent 1.5px);
+      -webkit-mask-image: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), black, transparent), var(--fade);
+      -webkit-mask-composite: source-in;
+      mask-image: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), black, transparent), var(--fade);
+      mask-composite: intersect;
     }
 
     .card {
@@ -26,6 +50,7 @@
       box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
       transition: transform 0.15s ease-out;
       position: relative;
+      z-index: 1;
       overflow: hidden;
     }
 
@@ -55,6 +80,11 @@
 
   <script>
     const card = document.querySelector('.card');
+
+    window.addEventListener('mousemove', (event) => {
+      document.body.style.setProperty('--mx', `${event.clientX}px`);
+      document.body.style.setProperty('--my', `${event.clientY}px`);
+    });
 
     card.addEventListener('mousemove', (event) => {
       const box = card.getBoundingClientRect();
