@@ -17,21 +17,30 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* Цвета визитки: токены, как переменные в Figma */
     :root {
-      --page: #0e0e10;
-      --dot: rgba(255, 255, 255, 0.12);
-      --dot-lit: rgba(255, 255, 255, 0.6);
-      --card-from: #2a2a35;
-      --card-to: #16161c;
-      --shadow: rgba(0, 0, 0, 0.5);
+      --hand: #8fd3ff;    /* цвет «ручки»: в тон голубым точкам */
+      --hand-thin: 0.6px; /* насколько тоньше рукописный текст */
+      --page: #1a1a1d;
+      --dot: #8fd3ff;     /* небесно-голубые точки */
+      --dot-blur: 3.5px;  /* размытие края точки */
+      --dot-dim: 0.3;     /* яркость точек в покое */
+      --dot-lit: 0.9;   /* яркость под светом от карточки */
+      --card-from: #0b0b0b;
+      --card-to: #050505;
+      --edge: rgba(255, 255, 255, 0.1);
+      --rim: rgba(255, 255, 255, 0.18);
+      --shadow: rgba(0, 0, 0, 0.7);
       --ink: #fff;
       --ink-muted: rgba(255, 255, 255, 0.7);
-      --glare-color: rgba(255, 255, 255, 0.25);
-      --hint-light: rgba(255, 255, 255, 0.35);
+      --glare-color: rgba(255, 255, 255, 0.07);
+      --glare-size: 80%;
+      --hint-light: rgba(255, 255, 255, 0.12);
       --focus: rgba(255, 255, 255, 0.8);
+      /* Матовая фактура: мелкий шум поверх цвета, как у soft-touch покрытия */
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     body {
@@ -50,23 +59,24 @@
       content: '';
       position: fixed;
       inset: 0;
-      background-size: 22px 22px;
       pointer-events: none;
+      /* Мягкий край: цвет плавно гаснет от 1px до 3.5px, точка выглядит размытой */
+      background-image: radial-gradient(circle, var(--dot) 1px, transparent var(--dot-blur));
+      background-size: 22px 22px;
     }
 
     body::before {
-      background-image: radial-gradient(circle, var(--dot) 1.5px, transparent 1.5px);
+      opacity: var(--dot-dim);
       -webkit-mask-image: var(--fade);
       mask-image: var(--fade);
     }
 
     body::after {
-      background-image: radial-gradient(circle, var(--dot-lit) 1.5px, transparent 1.5px);
       -webkit-mask-image: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), black, transparent), var(--fade);
       -webkit-mask-composite: source-in;
       mask-image: radial-gradient(circle 200px at var(--mx, -999px) var(--my, -999px), black, transparent), var(--fade);
       mask-composite: intersect;
-      opacity: var(--light, 0);
+      opacity: calc(var(--light, 0) * var(--dot-lit));
       transition: opacity 0.4s;
     }
 
@@ -109,8 +119,13 @@
       padding: 28px;
       box-sizing: border-box;
       border-radius: 20px;
-      background: linear-gradient(135deg, var(--card-from), var(--card-to));
-      box-shadow: 0 30px 60px var(--shadow);
+      background:
+        var(--grain),
+        linear-gradient(135deg, var(--card-from), var(--card-to));
+      box-shadow:
+        inset 0 1px 0 var(--rim),
+        inset 0 0 0 1px var(--edge),
+        0 30px 60px var(--shadow);
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
@@ -126,8 +141,8 @@
       display: flex;
       flex-direction: column;
       /* Ссылки стоят ровно на месте имени и подписи с лицевой стороны */
-      padding-top: 33px;
-      gap: 11px;
+      padding-top: 31px;
+      gap: 17px;
     }
 
     .face::after {
@@ -137,7 +152,7 @@
       background: radial-gradient(
         circle at var(--x, 50%) var(--y, 50%),
         var(--glare-color),
-        transparent 60%
+        transparent var(--glare-size)
       );
       opacity: var(--glare, 0);
       transition: opacity 0.3s;
@@ -148,7 +163,7 @@
       background: radial-gradient(
         circle at calc(100% - var(--x, 50%)) var(--y, 50%),
         var(--glare-color),
-        transparent 60%
+        transparent var(--glare-size)
       );
     }
 
@@ -174,10 +189,66 @@
       z-index: 1;
     }
 
-    .card h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-    .card p  { margin: 0; opacity: 0.6; }
+    /* Печатный слой: прописные с разрядкой, как типографская визитка */
+    .card h1 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .card p { margin: 0; }
+
+    .role s {
+      position: relative;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-muted);
+    }
+
+    /* Зачёркивание «от руки»: чуть наклонённая линия цветом рукописи */
+    .role s::after {
+      content: '';
+      position: absolute;
+      left: -4px;
+      right: -6px;
+      top: 50%;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--hand);
+      transform: rotate(-3deg);
+    }
+
+    /* Рукописный слой: Covered By Your Grace, как маркер от руки */
+    .hand {
+      font-family: 'Covered By Your Grace', cursive;
+      color: var(--hand);
+      /* У шрифта одно начертание, поэтому «худеем» обводкой цвета карточки:
+         она ложится поверх края букв и съедает их толщину */
+      -webkit-text-stroke: var(--hand-thin) #080808;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    /* Рукописная пометка: на обеих сторонах в одной и той же точке,
+       поэтому при перевороте «design engineer» сменяется на «say hi» */
+    .note {
+      position: absolute;
+      left: 68px;
+      top: 79px;
+      z-index: 1;
+      font-size: 26px;
+      transform: rotate(-5deg);
+      pointer-events: none;
+    }
 
     .back a {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
       color: var(--ink-muted);
       text-decoration: none;
       width: fit-content;
@@ -261,10 +332,12 @@
       <div class="face front">
         <button class="flip-btn" aria-label="Show contacts"></button>
         <h1>Yana Dmitrieva</h1>
-        <p>Design Engineer</p>
+        <p class="role"><s>Product Designer</s></p>
+        <span class="hand note">design engineer</span>
       </div>
       <div class="face back" inert>
         <button class="flip-btn" aria-label="Back to the front"></button>
+        <span class="hand note" aria-hidden="true">say hi</span>
         <a href="https://www.linkedin.com/in/yanadmt/" target="_blank">
           LinkedIn
           <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4 3h5v5" /></svg>
