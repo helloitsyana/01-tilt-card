@@ -17,12 +17,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Covered+By+Your+Grace&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* Цвета визитки: токены, как переменные в Figma */
     :root {
       --hand: #8fd3ff;    /* цвет «ручки»: в тон голубым точкам */
-      --hand-thin: 0.6px; /* насколько тоньше рукописный текст */
+      --hand-thin: 0px;  /* насколько тоньше рукописный текст */
       --page: #000000;
       --dot: #8fd3ff;     /* небесно-голубые точки */
       --dot-blur: 3.5px;  /* размытие края точки */
@@ -184,7 +184,7 @@
       flex-direction: column;
       /* Ссылки стоят ровно на месте имени и подписи с лицевой стороны */
       padding-top: 31px;
-      gap: 17px;
+      gap: 12px;
     }
 
     .face::after {
@@ -233,7 +233,7 @@
 
     /* Печатный слой: прописные с разрядкой, как типографская визитка */
     .card h1 {
-      margin: 0 0 10px;
+      margin: 0 0 5px;
       font-size: 15px;
       font-weight: 500;
       letter-spacing: 0.16em;
@@ -264,9 +264,9 @@
       transform: rotate(-3deg);
     }
 
-    /* Рукописный слой: Covered By Your Grace, как маркер от руки */
+    /* Рукописный слой: Homemade Apple, связный почерк, как подпись */
     .hand {
-      font-family: 'Covered By Your Grace', cursive;
+      font-family: 'Homemade Apple', cursive;
       color: var(--hand);
       /* У шрифта одно начертание, поэтому «худеем» обводкой цвета карточки:
          она ложится поверх края букв и съедает их толщину */
@@ -280,9 +280,9 @@
     .note {
       position: absolute;
       left: 68px;
-      top: 79px;
+      top: 74px;
       z-index: 1;
-      font-size: 26px;
+      font-size: 20px;
       transform: rotate(-5deg);
       pointer-events: none;
     }
