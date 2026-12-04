@@ -74,6 +74,11 @@
       -webkit-backface-visibility: hidden;
     }
 
+    .card.flipped .front,
+    .card:not(.flipped) .back {
+      pointer-events: none;
+    }
+
     .back {
       transform: rotateY(180deg);
       display: flex;
@@ -122,6 +127,8 @@
       display: flex;
       align-items: center;
       gap: 2px;
+      padding: 6px 0;
+      margin: -6px 0;
     }
 
     .arrow {
