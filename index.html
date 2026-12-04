@@ -145,6 +145,26 @@
     .back a:hover .arrow {
       transform: translate(2px, -2px);
     }
+
+    .flip-hint {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.35;
+      transition: transform 0.4s ease-out, opacity 0.2s;
+    }
+
+    .card:hover .flip-hint {
+      opacity: 0.7;
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body>
@@ -153,6 +173,9 @@
       <div class="face front">
         <h1>Yana Dmitrieva</h1>
         <p>Design Engineer</p>
+        <svg class="flip-hint" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3" />
+        </svg>
       </div>
       <div class="face back">
         <a href="https://www.linkedin.com/in/yanadmt/" target="_blank">
