@@ -1,66 +1,68 @@
-# Business Card — заметки для работы над проектом
+# Business Card — project notes
 
-Живой сайт: https://yana-business-card.vercel.app
-Репозиторий: https://github.com/helloitsyana/business-card
-Весь код в одном файле `index.html`. Деплой на Vercel автоматически после push в `main`.
+Live: https://yana-business-card.vercel.app
+Repo: https://github.com/helloitsyana/business-card
+All code is in a single `index.html`. Vercel deploys automatically on every push to `main`.
 
-## Как устроено
+## How it works
 
-### Структура разметки
+### Markup
 ```
-.card            — наклон за курсором / гироскопом (inline transform из JS)
-  .card-inner    — переворот (класс .flipped → rotateY(180deg))
-    .face.front  — лицевая: имя, зачёркнутая роль, рукописная пометка
-    .face.back   — оборот: ссылки LinkedIn и GitHub, рукописное «say hi»
+.card            — tilt toward the cursor / gyroscope (inline transform from JS)
+  .card-inner    — flip (.flipped → rotateY(180deg))
+    .face.front  — name, crossed-out role, handwritten note
+    .face.back   — LinkedIn and GitHub links, handwritten "say hi"
 ```
-Наклон и переворот на разных слоях, чтобы не мешали друг другу.
+Tilt and flip live on separate layers so they don't fight each other.
 
-### Главный принцип: JS считает, CSS рисует
-JS превращает положение курсора или гироскопа в `x` и `y` от −0.5 до 0.5 (функция `tilt(x, y)`) и пишет их в CSS-переменные:
-- `--x`, `--y`, `--glare` на `.card` — блик на стекле;
-- `--mx`, `--my`, `--light` на `body` — свет на точках фона (`lightDots`), сдвигается от центра карточки в сторону наклона.
+### Core idea: JS does the math, CSS does the drawing
+JS turns the cursor or gyroscope position into `x` and `y` from −0.5 to 0.5 (`tilt(x, y)`) and writes them into CSS variables:
+- `--x`, `--y`, `--glare` on `.card` — glare on the glass;
+- `--mx`, `--my`, `--light` on `body` — light on the background dots (`lightDots`), shifted from the card's center in the direction of the tilt.
 
-### Токены (`:root`)
-Все цвета и параметры эффектов — CSS-переменные в начале `<style>`:
-- `--page` фон страницы, `--card-from` / `--card-to` полупрозрачный градиент стекла, `--card-blur` размытие за стеклом;
-- `--dot`, `--dot-blur`, `--dot-dim`, `--dot-lit` — сетка точек;
-- `--hand` цвет рукописного текста;
-- `--grain`, `--grain-page` — шум (SVG `feTurbulence` в data URI);
+### Tokens (`:root`)
+Every color and effect parameter is a CSS custom property at the top of `<style>`:
+- `--page` page background, `--card-from` / `--card-to` semi-transparent glass gradient, `--card-blur` blur behind the glass;
+- `--dot`, `--dot-blur`, `--dot-dim`, `--dot-lit` — dot grid;
+- `--hand` handwriting color;
+- `--grain`, `--grain-page` — noise (SVG `feTurbulence` as a data URI);
 - `--edge`, `--rim`, `--shadow`, `--glare-color`, `--glare-size`, `--hint-light`, `--focus`.
 
-### Эффекты
-- **Стекло:** полупрозрачный фон + `backdrop-filter: blur()` + шум.
-- **Точки:** один `radial-gradient` плиткой 22px, мягкий край, маска `--fade` гасит их вдали от карточки; второй слой под светом через `mask-composite: intersect`.
-- **Пружина при возврате:** класс `.returning`, кривая `linear(...)` с запасным `cubic-bezier`.
-- **Гироскоп:** `deviceorientation`, сглаживание 8% за кадр, на iOS разрешение через `requestPermission()` по первому тапу.
-- **Переворот:** 0.6s, подъём `@keyframes lift` (scale 1.06 на середине), класс `.lifting`.
-- **Подсказка «нажми»:** анимации `press-hint` и `light-hint`, пока нет класса `.touched`.
-- **Текст:** печатный слой Geist (прописные, `letter-spacing: 0.16em`), рукописный — Homemade Apple, класс `.note` с одной позицией на обеих сторонах.
+### Effects
+- **Glass:** semi-transparent background + `backdrop-filter: blur()` + grain.
+- **Dots:** one `radial-gradient` tiled every 22px with a soft edge; the `--fade` mask fades them out away from the card; a second, lit layer uses `mask-composite: intersect`.
+- **Spring back:** `.returning` class, `linear(...)` easing with a `cubic-bezier` fallback.
+- **Gyroscope:** `deviceorientation`, smoothed 8% per event; on iOS permission is requested via `requestPermission()` on the first tap.
+- **Flip:** 0.6s, with a `@keyframes lift` (scale 1.06 at the middle), `.lifting` class.
+- **"Press me" hint:** `press-hint` and `light-hint` animations until the `.touched` class is set.
+- **Type:** printed layer in Geist (caps, `letter-spacing: 0.16em`), handwriting in Homemade Apple, `.note` sits at the same spot on both sides.
 
-### Выравнивание сторон
-Ссылки на обороте стоят точно на месте имени и роли, `.note` — в одной точке на обеих сторонах. При изменении размеров текста на лицевой стороне пересчитать `padding-top` и `gap` у `.back` (сверять центры строк через JS в браузере).
+### Aligning the two sides
+Links on the back sit exactly where the name and role are on the front; `.note` is at the same point on both sides. If the front text size changes, recalculate `padding-top` and `gap` on `.back` (compare line centers with JS in the browser).
 
-## Доступность
-- На каждой стороне невидимая `<button class="flip-btn">` на всю площадь, `aria-label`.
-- Скрытая сторона `inert`; фокус переносится на видимую сторону при перевороте с клавиатуры (`event.detail === 0`), `Esc` переворачивает обратно.
-- Роль в `<s>`, `prefers-reduced-motion` отключает подсказку.
+## Accessibility
+- Each side has an invisible full-size `<button class="flip-btn">` with an `aria-label`.
+- The hidden side is `inert`; focus moves to the visible side when flipping with the keyboard (`event.detail === 0`), `Esc` flips back.
+- The old role is in `<s>`; `prefers-reduced-motion` turns the hint off.
 
-## Баги, которые уже чинили (не повторять)
-| Баг | Причина | Решение |
+## Bugs already fixed (don't reintroduce)
+| Bug | Cause | Fix |
 | --- | --- | --- |
-| Ссылки на обороте не нажимались на iPhone | Safari ловит тапы невидимой стороной | `pointer-events: none` на скрытой стороне |
-| Ссылки мигали при наведении | смена `opacity` в 3D пересобирает слой | анимировать `color` |
-| Текст лицевой просвечивал зеркально на обороте в Safari | дети с `transform`/`z-index` игнорируют `backface-visibility` | скрывать сторону через `visibility` на середине переворота (задержка 0.3s) |
-| Глюк, когда карточка ребром | стороны в одной плоскости (z-fighting) | `translateZ(0.5px)` каждой стороне + подъём |
-| Скролл на телефоне | `100vh` выше видимого экрана | `height: 100dvh; overflow: hidden` |
-| Хвосты рукописных букв обрезались при наклоне в Safari | слой обрезает глифы за рамкой элемента | `padding` у `.note` с компенсацией `left`/`top` |
-| `overflow: hidden` ломал 3D | он «сплющивает» preserve-3d | `overflow` только на `.face`, не на `.card` |
+| Links on the back didn't tap on iPhone | Safari let taps hit the invisible side | `pointer-events: none` on the hidden side |
+| Links flickered on hover | changing `opacity` inside 3D re-creates a layer | animate `color` instead |
+| Front text showed through the back, mirrored, in Safari | children with `transform`/`z-index` ignore `backface-visibility` | hide the hidden side with `visibility` mid-flip (0.3s delay) |
+| Glitch when the card stood edge-on | both sides in one plane (z-fighting) | `translateZ(0.5px)` per side + lift |
+| Page scrolled on mobile | `100vh` is taller than the visible screen | `height: 100dvh; overflow: hidden` |
+| Handwritten letters clipped on tilt in Safari | composited layer clips glyphs outside its box | `padding` on `.note`, compensated with `left`/`top` |
+| `overflow: hidden` broke 3D | it flattens `preserve-3d` | `overflow` only on `.face`, never on `.card` |
 
-## Как работаем
-- Проверять в Chrome **и** Safari, и на реальном телефоне.
-- Маленькие коммиты на английском, автор только Яна, без строки Co-Authored-By.
-- После изменения внешнего вида перегенерировать `og.png` (1200×630):
+## Working rules
+- Test in Chrome **and** Safari, and on a real phone.
+- Small commits in English, authored by Yana only, no Co-Authored-By line.
+- Everything published to the repo is in English: code comments, docs, commit messages.
+- After visual changes, regenerate `og.png` (1200×630):
   ```bash
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=600,315 --force-device-scale-factor=2 --virtual-time-budget=4000 --screenshot="$PWD/og.png" "file://$PWD/index.html"
   ```
-- При смене домена обновить `og:url` и `og:image` в `index.html`.
+- When the domain changes, update `og:url` and `og:image` in `index.html`.
+- Demo video for posts: the `iphone-demo-video` skill (4:3, 1440×1080 for the LinkedIn feed).
