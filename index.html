@@ -19,15 +19,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Цвета визитки: токены, как переменные в Figma */
+    /* Card colors as tokens, like variables in Figma */
     :root {
-      --hand: #8fd3ff;    /* цвет «ручки»: в тон голубым точкам */
+      --hand: #8fd3ff;    /* handwriting "pen" color, matches the dots */
       --page: #000000;
-      --dot: #8fd3ff;     /* небесно-голубые точки */
-      --dot-blur: 3.5px;  /* размытие края точки */
-      --dot-dim: 0.3;     /* яркость точек в покое */
-      --dot-lit: 0.9;   /* яркость под светом от карточки */
-      /* Карточка из матового стекла: полупрозрачный чёрный + размытие того, что за ней */
+      --dot: #8fd3ff;     /* sky-blue dots */
+      --dot-blur: 3.5px;  /* soft edge of each dot */
+      --dot-dim: 0.3;     /* dot brightness at rest */
+      --dot-lit: 0.9;   /* dot brightness under the card's light */
+      /* Frosted glass card: semi-transparent black + blur of what's behind it */
       --card-from: rgba(14, 14, 14, 0.62);
       --card-to: rgba(6, 6, 6, 0.72);
       --card-blur: 3px;
@@ -40,16 +40,16 @@
       --glare-size: 80%;
       --hint-light: rgba(255, 255, 255, 0.12);
       --focus: rgba(255, 255, 255, 0.8);
-      /* Матовая фактура: мелкий шум поверх цвета, как у soft-touch покрытия */
+      /* Matte texture: fine noise over the color, like a soft-touch coating */
       --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      /* Тот же шум, но тише — для фона страницы */
+      /* Same noise, quieter, for the page background */
       --grain-page: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
     body {
       margin: 0;
-      /* 100dvh — высота видимой части экрана на телефоне, без адресной строки.
-         Обычный 100vh на телефоне выше экрана, отсюда лишний скролл */
+      /* 100dvh is the visible screen height on phones, excluding the address bar.
+         Plain 100vh is taller than the screen on phones and causes scrolling */
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
@@ -67,7 +67,7 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      /* Мягкий край: цвет плавно гаснет от 1px до 3.5px, точка выглядит размытой */
+      /* Soft edge: color fades out from 1px to the blur radius, so the dot looks blurred */
       background-image: radial-gradient(circle, var(--dot) 1px, transparent var(--dot-blur));
       background-size: 22px 22px;
     }
@@ -98,7 +98,7 @@
       cursor: pointer;
     }
 
-    /* Возврат с пружинкой: карточка проскакивает ровное положение и качается обратно */
+    /* Spring back: the card overshoots flat and swings back */
     .card.returning {
       transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
       transition: transform 0.9s linear(
@@ -120,8 +120,8 @@
       transform: rotateY(180deg);
     }
 
-    /* При перевороте карточка чуть приподнимается и опускается обратно,
-       как настоящая в руке. Момент «ребром» проходит в движении и не цепляет глаз */
+    /* The card lifts slightly while flipping, like a real one in your hand.
+       The edge-on moment happens mid-motion, so the eye doesn't catch it */
     .card.lifting .card-inner {
       animation: lift 0.6s ease-in-out;
     }
@@ -151,11 +151,10 @@
     }
 
     /*
-      Safari: элементы с transform и z-index внутри стороны
-      рисуются отдельными слоями и игнорируют backface-visibility,
-      поэтому текст лицевой стороны просвечивал на обороте зеркально.
-      Надёжное решение: прятать невидимую сторону целиком,
-      ровно на середине переворота (0.3s из 0.6s), когда карточка стоит ребром.
+      Safari: children with transform or z-index are drawn as separate layers
+      and ignore backface-visibility, so the front text showed through the back, mirrored.
+      Reliable fix: hide the invisible side entirely, exactly mid-flip
+      (0.3s of 0.6s), when the card is edge-on.
     */
     .face {
       transition: visibility 0s 0.3s;
@@ -171,8 +170,8 @@
       pointer-events: none;
     }
 
-    /* Стороны разнесены на 1px по глубине, чтобы при повороте ребром
-       они не «спорили», какая сверху (z-fighting даёт мерцание) */
+    /* Sides are 1px apart in depth so they don't fight over which is on top
+       when edge-on (z-fighting causes flicker) */
     .front {
       transform: translateZ(0.5px);
     }
@@ -181,7 +180,7 @@
       transform: rotateY(180deg) translateZ(0.5px);
       display: flex;
       flex-direction: column;
-      /* Ссылки стоят ровно на месте имени и подписи с лицевой стороны */
+      /* Links sit exactly where the name and role are on the front */
       padding-top: 31px;
       gap: 12px;
     }
@@ -230,7 +229,7 @@
       z-index: 1;
     }
 
-    /* Печатный слой: прописные с разрядкой, как типографская визитка */
+    /* Printed layer: spaced caps, like a letterpress card */
     .card h1 {
       margin: 0 0 5px;
       font-size: 15px;
@@ -250,7 +249,7 @@
       color: var(--ink-muted);
     }
 
-    /* Зачёркивание «от руки»: чуть наклонённая линия цветом рукописи */
+    /* Hand-drawn strike-through: a slightly tilted line in the handwriting color */
     .role s::after {
       content: '';
       position: absolute;
@@ -263,7 +262,7 @@
       transform: rotate(-3deg);
     }
 
-    /* Рукописный слой: Homemade Apple, связный почерк, как подпись */
+    /* Handwritten layer: Homemade Apple, a connected script like a signature */
     .hand {
       font-family: 'Homemade Apple', cursive;
       color: var(--hand);
@@ -271,14 +270,14 @@
       line-height: 1;
     }
 
-    /* Рукописная пометка: на обеих сторонах в одной и той же точке,
-       поэтому при перевороте «design engineer» сменяется на «say hi» */
+    /* Handwritten note sits at the same spot on both sides,
+       so flipping swaps "design engineer" for "say hi" */
     .note {
       position: absolute;
-      /* Росчерки рукописного шрифта вылезают за границы строки.
-         Safari при наклоне рисует элемент отдельным слоем и обрезает всё,
-         что за его рамкой, — отсюда пропадали хвостик s и точка над i.
-         Запас padding даёт росчеркам место, а left/top сдвинуты на столько же назад. */
+      /* Script swashes overflow the line box. On tilt Safari draws the element
+         as its own layer and clips everything outside it, so the tail of "s"
+         and the dot of "i" disappeared. Padding gives the swashes room;
+         left/top are shifted back by the same amount. */
       left: 56px;
       top: 62px;
       padding: 12px;
@@ -325,7 +324,7 @@
       transform: translate(2px, -2px);
     }
 
-    /* Подсказка: карточку будто нажимают пальцем, под ним вспыхивает свет */
+    /* Hint: the card looks pressed by a finger and light flashes under it */
     .card:not(.touched) .card-inner {
       animation: press-hint 4s ease-in-out infinite;
     }
@@ -356,7 +355,7 @@
       100%     { opacity: 0; transform: scale(1.8); }
     }
 
-    /* Настоящее нажатие: карточка вдавливается под пальцем */
+    /* Real press: the card sinks under the finger */
     .card:active .card-inner {
       scale: 0.96;
     }
@@ -396,7 +395,7 @@
   <script>
     const card = document.querySelector('.card');
 
-    // Свет на точках «отражается» от карточки: сдвигается в сторону наклона
+    // Light on the dots "reflects" off the card: it moves in the direction of the tilt
     function lightDots(x, y) {
       const centerX = card.offsetLeft + card.offsetWidth / 2;
       const centerY = card.offsetTop + card.offsetHeight / 2;
@@ -459,7 +458,7 @@
     function setFlipped(flipped, moveFocus) {
       card.classList.add('touched');
       card.classList.remove('lifting');
-      void card.offsetWidth; // перезапуск анимации, если кликают быстро подряд
+      void card.offsetWidth; // restart the animation on rapid repeat clicks
       card.classList.add('lifting');
       card.classList.toggle('flipped', flipped);
       front.inert = flipped;
